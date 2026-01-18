@@ -1,6 +1,7 @@
 plugins {
     id 'java'
     id 'io.qameta.allure' version "3.0.1"
+    id 'io.freefair.lombok' version "9.2.0"
 }
 
 def allureVersion = "2.32.0"
@@ -26,10 +27,15 @@ repositories {
 dependencies {
     testImplementation "io.qameta.allure:allure-junit5:$allureVersion"
     testImplementation "io.qameta.allure:allure-selenide:$allureVersion"
+    testImplementation "io.qameta.allure:allure-rest-assured:$allureVersion"
+    testImplementation "io.qameta.allure:allure-assertj:$allureVersion"
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testImplementation 'com.codeborne:selenide:7.13.0'
     testImplementation 'net.datafaker:datafaker:2.5.3'
     testImplementation 'org.aeonbits.owner:owner:1.0.12'
+    testImplementation 'io.rest-assured:rest-assured:6.0.0'
+    testImplementation 'tools.jackson.core:jackson-databind:3.0.3'
+    testImplementation 'org.assertj:assertj-core:3.27.6'
 }
 
 test {
