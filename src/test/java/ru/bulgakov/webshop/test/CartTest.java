@@ -1,11 +1,19 @@
 package ru.bulgakov.webshop.test;
 
+import com.codeborne.selenide.ElementsCollection;
+import com.codeborne.selenide.Selenide;
+import com.codeborne.selenide.SelenideElement;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Tags;
 import org.junit.jupiter.api.Test;
 import ru.bulgakov.webshop.TestBase;
 import ru.bulgakov.webshop.steps.AuthSteps;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
 import static com.codeborne.selenide.Condition.text;
 import static com.codeborne.selenide.Condition.visible;
@@ -49,4 +57,49 @@ public class CartTest  extends TestBase {
     $("span.product-subtotal").shouldHave(text(String.valueOf(
         Float.parseFloat(itemPrice) * Float.parseFloat(itemQuantity))));
   }
+
+  @Test
+  void scrapeAvitoTeas() {
+      open("https://www.avito.ru/brands/i304913095/items/all/dlya_doma_i_dachi?s=profile_search_show_all&sellerId=d1babdfb768697c591497afa514f2250");
+
+      String itemSelector = ".iva-item-titleStep-kuovU a";
+      Set<String> collectedItems = new LinkedHashSet<>();  // Сохраняет порядок + без дубликатов
+
+      int previousSize = 0;
+      int noNewItemsCount = 0;
+      int maxAttempts = 5;  // Сколько раз пробуем, если новых нет
+
+      while (noNewItemsCount < maxAttempts) {
+        ElementsCollection elements = $$(itemSelector);
+
+        // Собираем текст всех текущих элементов
+        for (SelenideElement element : elements) {
+          String text = element.getText();
+          if (!text.isBlank()) {
+            collectedItems.add(text);
+          }
+        }
+
+        // Проверяем, появились ли новые
+        if (collectedItems.size() == previousSize) {
+          noNewItemsCount++;
+        } else {
+          noNewItemsCount = 0;
+          previousSize = collectedItems.size();
+        }
+
+        // Скроллим к последнему элементу
+        if (!elements.isEmpty()) {
+          elements.last().scrollIntoView(true);
+          Selenide.sleep(1000);  // Ждём подгрузки
+        }
+
+        System.out.println("Собрано: " + collectedItems.size());
+      }
+
+      System.out.println("\n=== Итого товаров: " + collectedItems.size() + " ===");
+      collectedItems.forEach(System.out::println);
+  }
+
+
 }

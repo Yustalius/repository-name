@@ -2,6 +2,15 @@ plugins {
     id 'java'
     id 'io.qameta.allure' version "3.0.1"
     id 'io.freefair.lombok' version "9.2.0"
+    id 'org.springframework.boot' version '3.4.2' apply false
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+// Spring Boot BOM для управления версиями
+dependencyManagement {
+    imports {
+        mavenBom org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES
+    }
 }
 
 def allureVersion = "2.32.0"
@@ -25,6 +34,19 @@ repositories {
 }
 
 dependencies {
+    // PostgreSQL JDBC Driver для работы с БД
+    implementation 'org.postgresql:postgresql:42.7.4'
+
+    // Spring JDBC для упрощенной работы с БД
+    implementation 'org.springframework:spring-jdbc:6.2.2'
+
+    // Hibernate ORM
+    implementation 'org.hibernate.orm:hibernate-core:6.6.4.Final'
+
+    // Spring Boot Data JPA (для springdata пакета)
+    testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+
     testImplementation "io.qameta.allure:allure-junit5:$allureVersion"
     testImplementation "io.qameta.allure:allure-selenide:$allureVersion"
     testImplementation "io.qameta.allure:allure-rest-assured:$allureVersion"
@@ -68,5 +90,15 @@ task apiTest(type: Test) {
             includeTags("API")
         }
     }
+    systemProperties(System.getProperties())
+}
+
+// Spring Data JPA тесты - БЕЗ AspectJ weaver (конфликтует со Spring Boot)
+task dbTest(type: Test) {
+    useJUnitPlatform()
+    // Отключаем AspectJ weaver для этой задачи
+    jvmArgs = jvmArgs.findAll { !it.contains('aspectjweaver') }
+    // Запускаем только тесты из пакета springdata
+    include '**/springdata/**'
     systemProperties(System.getProperties())
 }
