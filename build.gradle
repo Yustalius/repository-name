@@ -33,6 +33,17 @@ repositories {
     mavenCentral()
 }
 
+def restAssuredVersion = "6.0.0"
+
+configurations.all {
+    resolutionStrategy.eachDependency { details ->
+        if (details.requested.group == 'io.rest-assured') {
+            details.useVersion restAssuredVersion
+            details.because "Spring Boot BOM downgrades rest-assured modules and breaks Jackson3 support"
+        }
+    }
+}
+
 dependencies {
     // PostgreSQL JDBC Driver для работы с БД
     implementation 'org.postgresql:postgresql:42.7.4'
@@ -56,6 +67,9 @@ dependencies {
     testImplementation 'net.datafaker:datafaker:2.5.3'
     testImplementation 'org.aeonbits.owner:owner:1.0.12'
     testImplementation 'io.rest-assured:rest-assured:6.0.0'
+    testImplementation 'io.rest-assured:json-path:6.0.0'
+    testImplementation 'io.rest-assured:xml-path:6.0.0'
+    testImplementation 'io.rest-assured:json-schema-validator:6.0.0'
     testImplementation 'tools.jackson.core:jackson-databind:3.0.3'
     testImplementation 'org.assertj:assertj-core:3.27.6'
 }

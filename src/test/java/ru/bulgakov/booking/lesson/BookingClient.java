@@ -1,16 +1,15 @@
 package ru.bulgakov.booking.lesson;
 
-import ru.bulgakov.booking.config.BookingConfig;
+import ru.bulgakov.booking.dto.BookingInfo;
 import ru.bulgakov.booking.dto.BookingDTO;
-import ru.bulgakov.booking.dto.CreateBookingResponse;
 
 public interface BookingClient {
 
-  CreateBookingResponse createBooking(BookingDTO bookingDTO);
+  BookingDTO createBooking(BookingInfo bookingDTO);
 
-  BookingDTO updateBooking(BookingDTO bookingDTO);
+  BookingInfo updateBooking(BookingInfo bookingDTO);
 
-  BookingDTO getBooking(Integer id);
+  BookingInfo getBooking(Integer id);
 
   void deleteBooking(Integer id);
 }

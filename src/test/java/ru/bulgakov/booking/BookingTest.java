@@ -6,10 +6,8 @@ import net.datafaker.Faker;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import ru.bulgakov.booking.config.BookingConfig;
-import ru.bulgakov.booking.dto.AuthResponse;
-import ru.bulgakov.booking.dto.BookingDTO;
-import ru.bulgakov.booking.dto.BookingId;
-import ru.bulgakov.booking.dto.CreateBookingResponse;
+import ru.bulgakov.booking.dto.*;
+import ru.bulgakov.booking.extension.RandomBooking;
 import ru.bulgakov.booking.steps.BookingSteps;
 
 import java.util.List;
@@ -38,11 +36,11 @@ public class BookingTest extends BaseApiTest {
   @Test
   @DisplayName("Создание бронирования")
   void createBookingTest() {
-    BookingDTO bookingDTO = randomBooking();
+    BookingInfo bookingDTO = randomBooking();
     Response resp = bookingClient.createBooking(bookingDTO);
     assertThat(resp.getStatusCode()).isEqualTo(200);
 
-    CreateBookingResponse createBookingResp = resp.as(CreateBookingResponse.class);
+    BookingDTO createBookingResp = resp.as(BookingDTO.class);
     assertThat(createBookingResp.getBookingid()).isNotNull();
     BookingSteps.bookingsShouldBeEqual(bookingDTO, createBookingResp.getBooking());
   }
@@ -50,41 +48,39 @@ public class BookingTest extends BaseApiTest {
   @Test
   @DisplayName("Получение бронирования по ID")
   void getBookingTest() {
-    CreateBookingResponse booking = bookingSteps.createBooking();
+    BookingDTO booking = bookingSteps.createBooking();
 
     Response resp = bookingClient.getBooking(booking.getBookingid());
     assertThat(resp.getStatusCode()).isEqualTo(200);
 
-    BookingSteps.bookingsShouldBeEqual(booking.getBooking(), resp.as(BookingDTO.class));
+    BookingSteps.bookingsShouldBeEqual(booking.getBooking(), resp.as(BookingInfo.class));
   }
 
   @Test
   @DisplayName("Полное обновление бронирования")
-  void updateBookingTest() {
-    Integer bookingId = bookingSteps.createBooking().getBookingid();
-
-    BookingDTO bookingDTO = randomBooking();
-    Response resp = bookingClient.updateBooking(bookingDTO, bookingId);
+  @RandomBooking
+  void updateBookingTest(BookingDTO booking) {
+    BookingInfo bookingDTO = randomBooking();
+    Response resp = bookingClient.updateBooking(bookingDTO, booking.getBookingid());
     assertThat(resp.getStatusCode()).isEqualTo(200);
 
-    BookingDTO updatedBookingDto = resp.as(BookingDTO.class);
+    BookingInfo updatedBookingDto = resp.as(BookingInfo.class);
     BookingSteps.bookingsShouldBeEqual(bookingDTO, updatedBookingDto);
   }
 
   @Test
   @DisplayName("Частичное обновление бронирования")
-  void partialUpdateBookingTest() {
-    Integer bookingId = bookingSteps.createBooking().getBookingid();
-
-    BookingDTO bookingDTO = new BookingDTO(
+  @RandomBooking
+  void partialUpdateBookingTest(BookingDTO booking) {
+    BookingInfo bookingDTO = new BookingInfo(
         faker.football().players(),
         faker.number().numberBetween(10001, 12000),
         "2026-02-01");
 
-    Response resp = bookingClient.partialUpdateBooking(bookingDTO, bookingId);
-    assertThat(resp.getStatusCode()).isEqualTo(300);
+    Response resp = bookingClient.partialUpdateBooking(bookingDTO, booking.getBookingid());
+    assertThat(resp.getStatusCode()).isEqualTo(200);
 
-    BookingDTO updatedBookingDto = resp.as(BookingDTO.class);
+    BookingInfo updatedBookingDto = resp.as(BookingInfo.class);
     assertThat(bookingDTO.getFirstname()).isEqualTo(updatedBookingDto.getFirstname());
     assertThat(bookingDTO.getTotalprice()).isEqualTo(updatedBookingDto.getTotalprice());
     assertThat(bookingDTO.getBookingdates().getCheckin()).isEqualTo(updatedBookingDto.getBookingdates().getCheckin());

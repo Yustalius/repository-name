@@ -4,9 +4,9 @@ import io.qameta.allure.Step;
 import io.restassured.response.Response;
 import net.datafaker.Faker;
 import ru.bulgakov.booking.BookingApiClient;
-import ru.bulgakov.booking.dto.BookingDTO;
+import ru.bulgakov.booking.dto.BookingInfo;
 import ru.bulgakov.booking.dto.BookingId;
-import ru.bulgakov.booking.dto.CreateBookingResponse;
+import ru.bulgakov.booking.dto.BookingDTO;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,23 +19,23 @@ public class BookingSteps {
   private static final Faker faker = new Faker();
   private final BookingApiClient bookingClient = new BookingApiClient();
 
-  public CreateBookingResponse createBooking() {
+  public BookingDTO createBooking() {
     return createBooking(randomBooking());
   }
 
-  public CreateBookingResponse createBooking(BookingDTO booking) {
+  public BookingDTO createBooking(BookingInfo booking) {
     Response createResp = bookingClient.createBooking(booking);
     step("Проверить, что статус код = 200", () ->
         assertThat(createResp.getStatusCode()).isEqualTo(200));
 
-    return createResp.as(CreateBookingResponse.class);
+    return createResp.as(BookingDTO.class);
   }
 
   @Step("Сгенерировать {bookingQuantity} бронирований с фамилией {lastName}")
   public List<Integer> generateBookings(int bookingQuantity, String lastName) {
     List<Integer> bookingIds = new ArrayList<>();
     for (int i = 0; i < bookingQuantity; i++) {
-      BookingDTO bookingDTO = randomBooking();
+      BookingInfo bookingDTO = randomBooking();
       bookingDTO.setLastname(lastName);
 
       Integer bookingId = createBooking(bookingDTO).getBookingid();
@@ -45,7 +45,7 @@ public class BookingSteps {
   }
 
   @Step("Проверить соответствие всех полей в ответе")
-  public static void bookingsShouldBeEqual(BookingDTO expected, BookingDTO actual) {
+  public static void bookingsShouldBeEqual(BookingInfo expected, BookingInfo actual) {
     assertAll(
         () -> assertThat(actual.getFirstname())
             .as("firstName отличается от ожидаемого")
@@ -88,13 +88,13 @@ public class BookingSteps {
         .containsExactlyInAnyOrderElementsOf(expectedBookingIds);
   }
 
-  public static BookingDTO randomBooking() {
-    return BookingDTO.builder()
+  public static BookingInfo randomBooking() {
+    return BookingInfo.builder()
         .firstname(faker.name().firstName())
         .lastname(faker.name().lastName())
         .totalprice(faker.number().numberBetween(1000, 10000))
         .depositpaid(faker.bool().bool())
-        .bookingdates(BookingDTO.BookingDates.builder()
+        .bookingdates(BookingInfo.BookingDates.builder()
             .checkin("2026-01-01")
             .checkout("2027-01-01")
             .build())

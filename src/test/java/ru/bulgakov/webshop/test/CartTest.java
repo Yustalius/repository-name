@@ -102,4 +102,14 @@ public class CartTest  extends TestBase {
   }
 
 
+
+
+  @Test
+  void test() {
+      int a = 10;
+      double b = 3;
+
+    System.out.println(a / b);
+  }
+
 }

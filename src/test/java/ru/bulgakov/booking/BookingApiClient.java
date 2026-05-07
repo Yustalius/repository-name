@@ -1,7 +1,6 @@
 package ru.bulgakov.booking;
 
 import io.qameta.allure.Step;
-import io.restassured.RestAssured;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
@@ -9,7 +8,7 @@ import io.restassured.specification.RequestSpecification;
 import ru.bulgakov.booking.config.BookingConfig;
 import ru.bulgakov.booking.dto.AuthRequest;
 import ru.bulgakov.booking.dto.AuthResponse;
-import ru.bulgakov.booking.dto.BookingDTO;
+import ru.bulgakov.booking.dto.BookingInfo;
 
 import java.util.Map;
 
@@ -53,7 +52,7 @@ public class BookingApiClient {
   }
 
   @Step("Выполнить запрос POST /booking")
-  public Response createBooking(BookingDTO bookingDTO) {
+  public Response createBooking(BookingInfo bookingDTO) {
     return given(spec)
         .body(bookingDTO)
         .post("/booking")
@@ -62,7 +61,7 @@ public class BookingApiClient {
   }
 
   @Step("Выполнить запрос PUT /booking/{id}")
-  public Response updateBooking(BookingDTO bookingDTO, Integer id) {
+  public Response updateBooking(BookingInfo bookingDTO, Integer id) {
     return given(spec)
         .cookie("token", getToken())
         .body(bookingDTO)
@@ -73,7 +72,7 @@ public class BookingApiClient {
   }
 
   @Step("Выполнить запрос PATCH /booking/{id}")
-  public Response partialUpdateBooking(BookingDTO bookingDTO, Integer id) {
+  public Response partialUpdateBooking(BookingInfo bookingDTO, Integer id) {
     return given(spec)
         .cookie("token", getToken())
         .body(bookingDTO)
